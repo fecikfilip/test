@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interaktívny test – Elektrotechnika · Vyhláška 508/2009</title>
+<style>
+  :root{
+    --ink:#11203a;
+    --ink-2:#1c3357;
+    --bg:#eaeef3;
+    --card:#ffffff;
+    --line:#d7dde6;
+    --line-soft:#e6eaf0;
+    --muted:#5a677b;
+    --muted-2:#8995a6;
+    --accent:#2563eb;
+    --accent-soft:#e8efff;
+    --amber:#f59e0b;
+    --ok:#16a34a;
+    --ok-soft:#e6f6ec;
+    --ok-line:#9bdcb3;
+    --bad:#dc2626;
+    --bad-soft:#fdeaea;
+    --bad-line:#f3b3b3;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Code",Menlo,Consolas,monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(17,32,58,.05),0 6px 24px -12px rgba(17,32,58,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);background:var(--bg);color:var(--ink);
+    font-size:15px;line-height:1.55;min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:var(--ink);color:#fff;
+    border-bottom:3px solid var(--amber);
+  }
+  .topbar-in{max-width:760px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand b{font-size:14px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand span{font-size:11px;color:#9fb0c9;font-family:var(--mono)}
+  .top-stats{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .stat{background:rgba(255,255,255,.10);border-radius:7px;padding:5px 10px;font-family:var(--mono);font-size:12px;line-height:1.2;text-align:center;white-space:nowrap}
+  .stat small{display:block;font-size:9px;color:#9fb0c9;text-transform:uppercase;letter-spacing:.08em;margin-top:1px}
+  .stat.ok b{color:#7ee2a3}
+  .stat.bad b{color:#ff9d9d}
+  .icon-btn{background:rgba(255,255,255,.10);border:none;color:#fff;cursor:pointer;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:600}
+  .icon-btn:hover{background:rgba(255,255,255,.2)}
+  .progress-rail{height:3px;background:rgba(255,255,255,.12)}
+  .progress-fill{height:100%;background:var(--amber);width:0;transition:width .25s ease}
+
+  /* ---------- setup screen ---------- */
+  .hero{padding:38px 0 8px;text-align:left}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .hero h1{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:10px;line-height:1.12}
+  .hero p{color:var(--muted);margin-top:12px;font-size:15px;max-width:54ch}
+  .total-pill{display:inline-flex;gap:7px;align-items:baseline;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;box-shadow:var(--shadow)}
+  .total-pill b{font-family:var(--mono);font-size:18px;color:var(--ink)}
+  .total-pill span{font-size:12px;color:var(--muted)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-top:22px}
+  .field{margin-bottom:22px}
+  .field:last-child{margin-bottom:0}
+  .field>label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-bottom:10px}
+  .field>label .hint{display:block;text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted-2);font-size:12px;margin-top:2px}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{
+    flex:1 1 auto;min-width:fit-content;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;
+    background:#fff;border:1.5px solid var(--line);color:var(--ink-2);border-radius:9px;padding:11px 14px;
+    transition:.12s;text-align:center;
+  }
+  .seg button small{display:block;font-weight:400;color:var(--muted-2);font-size:11px;margin-top:2px}
+  .seg button:hover{border-color:var(--accent);color:var(--accent)}
+  .seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .seg button.on small{color:var(--accent)}
+  .seg.cols-3 button{flex:1 1 30%}
+  .seg.cols-4 button{flex:1 1 22%}
+
+  .start-btn{
+    width:100%;margin-top:26px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:700;color:#fff;
+    background:var(--ink);border:none;border-radius:11px;padding:16px;transition:.15s;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .start-btn:hover{background:var(--ink-2)}
+  .start-btn .arr{font-size:18px}
+
+  /* ---------- question ---------- */
+  .q-wrap{padding-top:26px}
+  .q-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .q-sec{font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:6px;font-weight:600;line-height:1.3}
+  .q-tag{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:6px}
+  .q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .q-text{padding:20px 22px 6px;font-size:17px;font-weight:650;line-height:1.4}
+  .opts{padding:10px 16px 18px;display:flex;flex-direction:column;gap:9px}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;cursor:pointer;text-align:left;
+    background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:13px 15px;
+    font-family:inherit;font-size:15px;color:var(--ink);transition:.12s;line-height:1.4;width:100%;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);background:#fafbff}
+  .opt:disabled{cursor:default}
+  .opt-key{
+    flex-shrink:0;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--muted);
+    background:#fff;transition:.12s;margin-top:-1px;
+  }
+  .opt-body{flex:1;padding-top:2px}
+  .opt-mark{flex-shrink:0;font-weight:800;font-size:16px;margin-top:1px;display:none}
+  .opt.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .opt.selected .opt-key{border-color:var(--accent);background:var(--accent);color:#fff}
+  .opt.correct{border-color:var(--ok-line);background:var(--ok-soft)}
+  .opt.correct .opt-key{border-color:var(--ok);background:var(--ok);color:#fff}
+  .opt.correct .opt-mark{display:block;color:var(--ok)}
+  .opt.wrong{border-color:var(--bad-line);background:var(--bad-soft)}
+  .opt.wrong .opt-key{border-color:var(--bad);background:var(--bad);color:#fff}
+  .opt.wrong .opt-mark{display:block;color:var(--bad)}
+
+  .feedback{display:none;margin:0 16px 16px;padding:11px 15px;border-radius:9px;font-size:13.5px;font-weight:600;align-items:center;gap:8px}
+  .feedback.show{display:flex}
+  .feedback.ok{background:var(--ok-soft);color:var(--ok)}
+  .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+
+  /* ---------- nav ---------- */
+  .nav{display:flex;gap:10px;margin-top:18px}
+  .nav button{
+    cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:13px 18px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink-2);transition:.12s;
+  }
+  .nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .nav button:disabled{opacity:.4;cursor:not-allowed}
+  .nav .primary{margin-left:auto;background:var(--ink);border-color:var(--ink);color:#fff}
+  .nav .primary:hover{background:var(--ink-2);border-color:var(--ink-2);color:#fff}
+
+  /* ---------- jump grid ---------- */
+  .grid-toggle{margin-top:16px;text-align:center}
+  .grid-toggle button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;font-family:var(--mono);text-decoration:underline dotted}
+  .jump{display:none;flex-wrap:wrap;gap:6px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .jump.show{display:flex}
+  .jump button{
+    width:38px;height:34px;border-radius:7px;border:1.5px solid var(--line);background:#fff;cursor:pointer;
+    font-family:var(--mono);font-size:13px;font-weight:600;color:var(--muted);transition:.1s;
+  }
+  .jump button:hover{border-color:var(--accent)}
+  .jump button.answered{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .jump button.current{outline:2px solid var(--amber);outline-offset:1px}
+  .jump button.r-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .jump button.r-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+  /* ---------- results ---------- */
+  .res-hero{text-align:center;padding:34px 0 10px}
+  .ring-wrap{position:relative;width:180px;height:180px;margin:0 auto}
+  .ring-pct{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring-pct b{font-size:42px;font-weight:800;font-family:var(--mono);letter-spacing:-1px;display:block;line-height:1}
+  .ring-pct span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  .res-verdict{font-size:22px;font-weight:800;margin-top:18px}
+  .res-sub{color:var(--muted);margin-top:6px;font-family:var(--mono);font-size:14px}
+
+  .res-sections{margin-top:26px}
+  .res-sections h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-bottom:12px}
+  .sec-row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:8px}
+  .sec-row .sr-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+  .sec-row .sr-name{font-size:13.5px;font-weight:600;line-height:1.3}
+  .sec-row .sr-score{font-family:var(--mono);font-size:13px;font-weight:700;flex-shrink:0}
+  .sr-bar{height:6px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+  .sr-bar i{display:block;height:100%;border-radius:99px}
+
+  .res-actions{display:flex;gap:10px;margin-top:26px}
+  .res-actions button{flex:1;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;border-radius:11px;padding:15px;border:1.5px solid var(--line);background:#fff;color:var(--ink-2);transition:.12s}
+  .res-actions button:hover{border-color:var(--accent);color:var(--accent)}
+  .res-actions .primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .res-actions .primary:hover{background:var(--ink-2);color:#fff}
+
+  .review-bar{display:flex;align-items:center;gap:12px;margin:30px 0 14px}
+  .review-bar h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+  .review-bar label{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .review-bar input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+  .rev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:9px}
+  .rev.is-ok{border-left:4px solid var(--ok)}
+  .rev.is-bad{border-left:4px solid var(--bad)}
+  .rev-q{font-size:14.5px;font-weight:650;line-height:1.4}
+  .rev-q .rn{font-family:var(--mono);color:var(--muted-2);margin-right:7px;font-weight:700}
+  .rev-line{font-size:13.5px;margin-top:9px;display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+  .rev-line .lbl{font-family:var(--mono);font-size:11px;font-weight:700;flex-shrink:0;padding:2px 7px;border-radius:5px;margin-top:1px}
+  .rev-line.your .lbl{background:var(--bad-soft);color:var(--bad)}
+  .rev-line.your.match .lbl{background:var(--ok-soft);color:var(--ok)}
+  .rev-line.cor .lbl{background:var(--ok-soft);color:var(--ok)}
+  .rev-empty{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+
+  .footer-note{text-align:center;color:var(--muted-2);font-size:12px;margin-top:34px;font-family:var(--mono)}
+
+  @media(max-width:560px){
+    .hero h1{font-size:24px}
+    .q-text{font-size:16px;padding:17px 17px 4px}
+    .opt{font-size:14.5px;padding:12px 13px}
+    .top-stats .stat{padding:4px 8px}
+    .brand b{max-width:130px}
+    .seg.cols-4 button{flex:1 1 44%}
+    .nav button{padding:12px 14px;font-size:14px}
+    .ring-wrap{width:160px;height:160px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <b id="brandTitle">Príprava na skúšku</b>
+      <span id="brandSub">Vyhláška 508/2009 Z.z. · STN</span>
+    </div>
+    <div class="top-stats" id="topStats"></div>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup">
+    <div class="hero">
+      <div class="eyebrow">Interaktívny test · Elektrotechnika</div>
+      <h1>Otestuj sa pred skúškou z odbornej spôsobilosti</h1>
+      <p>Vyber si okruh, počet otázok a režim. V cvičnom režime vidíš správnu odpoveď hneď, v skúškovom až na konci. Otázky aj možnosti sa dajú zamiešať.</p>
+      <div class="total-pill"><b id="poolCount">240</b><span>otázok v databáze</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Okruh otázok</label>
+        <div class="seg" id="setSel">
+          <button data-set="A" class="on">Elektrotechnika<small>120 otázok</small></button>
+          <button data-set="B">Čísla a vyhlášky<small>120 otázok</small></button>
+          <button data-set="ALL">Všetko spolu<small>240 otázok</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Počet otázok</label>
+        <div class="seg cols-4" id="countSel">
+          <button data-count="10">10</button>
+          <button data-count="20" class="on">20</button>
+          <button data-count="40">40</button>
+          <button data-count="0">Všetky</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Režim</label>
+        <div class="seg" id="modeSel">
+          <button data-mode="practice" class="on">Cvičný<small>odpoveď vidíš hneď</small></button>
+          <button data-mode="exam">Skúškový<small>výsledok až na konci</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Poradie
+          <span class="hint">Zamiešanie otázok aj odpovedí dáva pri opakovaní vždy nový test.</span>
+        </label>
+        <div class="seg" id="shuffleSel">
+          <button data-shuffle="1" class="on">Zamiešať</button>
+          <button data-shuffle="0">Po sekciách</button>
+        </div>
+      </div>
+
+      <button class="start-btn" id="startBtn">Spustiť test <span class="arr">→</span></button>
+    </div>
+    <div class="footer-note">SPŠE Košice, Komenského 44 · príprava na overenie odbornej spôsobilosti</div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="hidden">
+    <div class="q-wrap">
+      <div class="q-meta">
+        <span class="q-sec" id="qSec"></span>
+        <span class="q-tag" id="qTag"></span>
+      </div>
+      <div class="q-card">
+        <div class="q-text" id="qText"></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="feedback" id="qFeedback"></div>
+      </div>
+      <div class="nav">
+        <button id="prevBtn">← Späť</button>
+        <button class="primary" id="nextBtn">Ďalšia →</button>
+      </div>
+      <div class="grid-toggle"><button id="gridToggle">prehľad otázok ▾</button></div>
+      <div class="jump" id="jumpGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="res-hero">
+      <div class="ring-wrap">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="var(--line-soft)" stroke-width="14"/>
+          <circle id="ring" cx="90" cy="90" r="78" fill="none" stroke="var(--ok)" stroke-width="14"
+                  stroke-linecap="round" transform="rotate(-90 90 90)"
+                  stroke-dasharray="490" stroke-dashoffset="490"/>
+        </svg>
+        <div class="ring-pct"><b id="resPct">0%</b><span id="resFrac">0 / 0</span></div>
+      </div>
+      <div class="res-verdict" id="resVerdict"></div>
+      <div class="res-sub" id="resSub"></div>
+    </div>
+
+    <div class="res-actions">
+      <button id="retryBtn">Skúsiť znova</button>
+      <button class="primary" id="newBtn">Nový test</button>
+    </div>
+
+    <div class="res-sections" id="resSections"></div>
+
+    <div class="review-bar">
+      <h3>Prehľad odpovedí</h3>
+      <label><input type="checkbox" id="onlyWrong"> len chybné</label>
+    </div>
+    <div id="reviewList"></div>
+  </section>
+
+</div>
+
+<script>
+/* ============ DATA ============ */
+const DB = {"sets":{"A":"Elektrotechnika – 120 otázok","B":"Čísla, hodnoty a vyhlášky"},"questions":[{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Elektrotechnik podľa § 21 vyhl. 508/2009 Z.z. musí mať:","o":["len maturitnú skúšku z akéhokoľvek odboru","ukončené stredoškolské alebo vysokoškolské elektrotechnické vzdelanie alebo odborné vzdelanie s výučbou zameranou na príslušné elektrické zariadenie","iba poučenie od zamestnávateľa","minimálne 10 rokov praxe v elektrotechnike"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Akreditovaný vzdelávací program pre získanie kvalifikácie podľa § 21 musí mať minimálny rozsah:","o":["100 hodín","200 hodín","400 hodín","800 hodín"],"c":2},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Samostatný elektrotechnik (§ 22) môže riadiť činnosť poučených osôb bez obmedzenia ich počtu a riadiť činnosť najviac:","o":["piatich elektrotechnikov","dvoch elektrotechnikov","jedného elektrotechnika","bez obmedzenia elektrotechnikov"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Elektrotechnik na riadenie prevádzky (§ 23) môže vykonávať činnosť:","o":["len na zariadeniach do 1 000 V","samostatného elektrotechnika a riadiť činnosť poučených osôb, elektrotechnikov, samostatných elektrotechnikov a elektrotechnikov na riadenie bez obmedzenia ich počtu","iba obsluhu zariadení","iba projektovanie elektrických inštalácií"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Revízny technik (§ 24) môže okrem odbornej prehliadky a skúšky vykonávať aj:","o":["len montáž elektrických zariadení","činnosť elektrotechnika na riadenie a vykonávať skúšku VTZ po ukončení výroby","len projekčnú činnosť","len inšpekčnú činnosť pre TI SR"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Pre získanie kvalifikácie samostatného elektrotechnika (§ 22) s výučným listom na zariadeniach do 1 000 V je potrebná prax:","o":["6 mesiacov","1 rok","2 roky","3 roky"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Pri prerušení výkonu činnosti na príslušnom technickom zariadení dlhšom ako tri roky sa do dĺžky odbornej praxe započíta:","o":["celý čas pred prerušením","iba polovica času vykonávania tejto činnosti pred prerušením","prax sa nezapočítava vôbec","dvojnásobok času pred prerušením"],"c":1},{"set":"A","sec":"§ 21–24 Kvalifikácia elektrotechnikov","q":"Do dĺžky odbornej praxe samostatného elektrotechnika sa započítava aj čas vykonávania činnosti na inom technickom zariadení elektrickom v rozsahu:","o":["plného času","polovice času","štvrtiny času","nezapočítava sa"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Elektrické spotrebiče triedy 0:","o":["majú základnú aj prídavnú izoláciu","majú len základnú izoláciu a je zakázané ich prevádzkovať pre širokú verejnosť","sú najlepšie chránené spotrebiče","napájajú sa len bezpečným malým napätím"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Elektrické spotrebiče triedy I sú chránené:","o":["základnou izoláciou a neživá časť je pripojená k ochrannému vodiču","iba základnou izoláciou bez ochranného vodiča","dvojitou izoláciou","malým napätím SELV"],"c":0},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Elektrické spotrebiče triedy II sú chránené:","o":["ochranným vodičom pripojeným k PE","dvojitou alebo zosilnenou izoláciou a nemajú miesto na pripojenie ochranného vodiča","len malým napätím","impedančným oddelením od siete"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Grafická značka dvojitého štvoorca na spotrebiči označuje triedu ochrany:","o":["I","II","III","0"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Spotrebiče triedy III sú napájané:","o":["sieťovým napätím 230 V","len bezpečným malým napätím (SELV)","trojfázovým napätím 400 V","ľubovoľným napätím"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Pohyblivý prívod pre spotrebiče triedy II:","o":["musí mať vždy ochranný vodič zelenožltý","musí mať vždy ochranný vodič svetlomodrý","je neoddeliteľne spojený s vidlicou a nemá ochranný vodič","má štyri vodiče vrátane ochranného"],"c":2},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Zosilnená izolácia musí plniť funkciu:","o":["iba základnej izolácie","dvojitej izolácie (základnej aj prídavnej)","ochranného vodiča","uzemnenia"],"c":1},{"set":"A","sec":"Triedy ochrany elektrických spotrebičov","q":"Vodivé časti spotrebičov triedy II sa:","o":["musia pripojiť na ochranný vodič PE","nemôžu pripojiť na ochranný vodič PE","môžu podľa potreby pripojiť na PE","pripájajú na neutrálny vodič N"],"c":1},{"set":"A","sec":"Posudzovanie zhody – určené výrobky","q":"Do skupiny určených výrobkov podľa nariadenia vlády 308/2004 patria elektrické zariadenia v rozsahu menovitých napätí:","o":["od 12 V do 230 V striedavého prúdu","od 50 V do 1 000 V striedavého prúdu a od 75 V do 1 500 V jednosmerného prúdu","od 230 V do 400 V striedavého prúdu","iba od 230 V jednosmerného prúdu"],"c":1},{"set":"A","sec":"Posudzovanie zhody – určené výrobky","q":"Autorizovaná skúšobňa pri posudzovaní zhody overuje:","o":["len estetické vlastnosti výrobku","či skutočné vlastnosti výrobku zodpovedajú stanoveným technickým požiadavkám","iba cenovú dostupnosť výrobku","len krajinu pôvodu výrobku"],"c":1},{"set":"A","sec":"Posudzovanie zhody – určené výrobky","q":"Aby mohol výrobca uviesť určený výrobok na trh, musí byť vydané:","o":["stavebné povolenie","Vyhlásenie o zhode","osvedčenie o kvalifikácii výrobcu","revízna správa"],"c":1},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Bezpečnostná farba červená znamená:","o":["bezpečie a normálne podmienky","výstraha, varovanie","zákaz, nebezpečenstvo","príkaz"],"c":2},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Bezpečnostná farba žltá znamená:","o":["zákaz","príkaz","výstraha, varovanie","úniková cesta"],"c":2},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Geometrický tvar trojuholník pri bezpečnostnej tabuľke vyjadruje:","o":["príkaz na predpísané konanie","výstrahu – upozorňuje na nebezpečenstvo","zákaz určitej činnosti","informáciu o bezpečnom mieste"],"c":1},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Tabuľky príkazu majú geometrický tvar:","o":["trojuholník so žltým podkladom","kruh s červeným podkladom","štvorec s modrým podkladom","štvorec so zeleným podkladom"],"c":2},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Tabuľky zákazu obsahujú informáciu označujúcu:","o":["nebezpečenstvo a rizikový stav","neprípustnosť alebo potrebu okamžitého ukončenia konania","príkaz na predpísané konanie","informáciu o bezpečnej trase úniku"],"c":1},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Bezpečnostné tabuľky, ak sú prenosné, musia byť z izolantu a nesmú sa upevňovať na:","o":["steny budov","živé časti elektrických zariadení","kovové konštrukcie","dvere rozvádzačov"],"c":1},{"set":"A","sec":"Bezpečnostné označenie a tabuľky","q":"Zákazové značky majú biely podklad kombinovaný s červenou farbou a grafická značka sa nachádza v:","o":["trojuholníku","štvorci","kruhu","obdĺžniku"],"c":2},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Farba červená pri ovládacích tlačidlách znamená:","o":["bezpečný stav, normálna prevádzka","núdzový stav – použiť v prípade nebezpečenstva","príkaz na spustenie zariadenia","nenormálny stav"],"c":1},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Pre zapínacie ovládače ŠTART/ZAP sa nesmie použiť farba:","o":["biela","zelená","červená","čierna"],"c":2},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Núdzový ovládač (STOP/VYPNUTÉ) musí byť farby:","o":["žltej","zelenej","červenej","modrej"],"c":2},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Zelená farba svetelného návesti na zariadení signalizuje:","o":["núdzový stav","nenormálny stav","normálny stav zariadenia","poruchu"],"c":2},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Ak sa jeden ovládač používa striedavo ako ŠTART a STOP, odporúča sa farba:","o":["červená alebo zelená","žltá alebo zelená","biela, sivá alebo čierna","modrá"],"c":2},{"set":"A","sec":"Kódovanie indikátorov a ovládačov","q":"Kódovanie je definované ako:","o":["náhodné zobrazovanie signálov","systematické zobrazovanie špecifických signálov iným súborom signálov, ktorý musí spĺňať definovaný súbor pravidiel","len farebné označenie zariadení","popis zariadenia v technickej dokumentácii"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Elektrická sieť malého napätia (mn) má menovité napätie:","o":["nad 50 V do 1 000 V","do 50 V vrátane","nad 1 kV do 52 kV","nad 0,6 kV do 30 kV"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Elektrická sieť nízkeho napätia (nn) má medzi krajnými vodičmi menovité napätie:","o":["do 50 V vrátane","nad 50 V do 1 kV vrátane","nad 1 kV do 52 kV","od 300 kV do 800 kV"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Menovité napätie trojfázovej striedavej siete nn je:","o":["360/200 V","400/230 V","220/127 V","500/290 V"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Sieť s priamo uzemneným neutrálnym bodom (uzlom transformátora) je:","o":["sieť IT","sieť TN alebo TT","len sieť TN-C","len sieť TT"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Sieť TN-S sa od TN-C líši tým, že:","o":["nemá uzemnený neutrálny bod","používa oddelene vedený ochranný vodič PE (nie je zlúčený s N do PEN)","nemá ochranný vodič vôbec","je napájaná z izolačného transformátora"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Sieť IT sa vyznačuje tým, že:","o":["má uzemnený neutrálny bod a neživé časti sú spojené s uzemneným bodom siete","je izolovaná od zeme alebo spojená so zemou cez veľkú impedanciu","používa iba vodič PEN","nepoužíva ochranný vodič PE"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"V sieti TN-C-S sa vodič PEN nachádza:","o":["na celej trase od zdroja ku spotrebiču","len v časti siete (na strane zdroja), kde sa potom rozdelí na PE a N","iba v rozvádzači spotrebiča","v sieti TN-C-S sa PEN nevyskytuje"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Striedavé napätia napäťového pásma I sú:","o":["U ≤ 120 V","U ≤ 50 V","50 V < U ≤ 600 V","U ≤ 60 V"],"c":1},{"set":"A","sec":"Elektrické siete – sústava a napäťové pásma","q":"Jednosmerné napätia napäťového pásma I sú:","o":["U ≤ 50 V","U ≤ 120 V","120 V < U ≤ 900 V","U ≤ 60 V"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Základná ochrana je zameraná na ochranu pred:","o":["dotykom živých častí za normálnych podmienok (dotykom pod napätím)","dotykom neživých častí pri poruche","prepätím v sieti","skratovým prúdom"],"c":0},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Ochrana pri poruche je zameraná na ochranu pred:","o":["dotykom živých častí za normálnych podmienok","nebezpečným dotykom neživých vodivých častí, ktoré sa môžu ocitnúť pod napätím pri poruche základnej izolácie","len prepätím z blesku","len skratovými prúdmi"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Doplnková ochrana prúdovými chráničmi:","o":["môže nahradiť základnú ochranu","nemôže nahradiť základnú ochranu ani ochranu pri poruche","nahrádza ochranu pri poruche v sieťach TN","je povinná vo všetkých inštaláciách bez výnimky"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Základná izolácia živých častí:","o":["môže byť len lakovaním alebo smaltovaním","musí pokrývať živú časť a možno ju odstrániť iba jej zničením","nie je povinná pre zariadenia do 50 V","zahŕňa aj natretie farbou"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Ochrana zábranou v priestoroch prístupných laikom musí byť realizovaná:","o":["lanom alebo odnímateľnými zátarasmi","uzamknutím alebo neodnímateľným plotom či mrežou","len varovnými nápismi","prítomnosťou strážnika"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Ochranné opatrenia skupiny A (vhodné na všeobecné použitie) zahŕňajú:","o":["prekážky a umiestnenie mimo dosahu","samočinné odpojenie napájania, dvojitú/zosilnenú izoláciu, el. oddelenie jedného spotrebiča a malé napätie SELV/PELV","prúdové chrániče a doplnkové pospájanie","len uzemnenie zariadení"],"c":1},{"set":"A","sec":"Ochrana pred úrazom elektrickým prúdom – základné pojmy","q":"Ochrana nevodivým okolím spočíva v tom, že neživé vodivé časti musia byť od seba v takej vzdialenosti, aby ich nebol možné súčasne dotykom preklenúť. Minimálna vzdialenosť medzi neživými časťami je:","o":["1 m","1,25 m (resp. 2,5 m v zóne dosahu)","3,5 m","0,5 m"],"c":1},{"set":"A","sec":"Samočinné odpojenie od napájania – TN, TT, IT","q":"Podmienka pre samočinné odpojenie od napájania v sieti TN je:","o":["Zs ≤ Ud / Ia","Zs ≤ U₀ / Ia","RA ≤ 50 / Ia","RA ≤ U₀ / Ia"],"c":1},{"set":"A","sec":"Samočinné odpojenie od napájania – TN, TT, IT","q":"Maximálny čas odpojenia v sieti TN pri menovitom napätí 230 V je:","o":["1 s","0,4 s","5 s","0,1 s"],"c":1},{"set":"A","sec":"Samočinné odpojenie od napájania – TN, TT, IT","q":"Podmienka pre samočinné odpojenie od napájania v sieti IT je:","o":["Zs ≤ U₀ / Ia","RA ≤ 50 / Ia","RA ≤ 65 / Ia","Zs ≤ 65 / Ia"],"c":1},{"set":"A","sec":"Samočinné odpojenie od napájania – TN, TT, IT","q":"Ochrana samočinným odpojením v sieťach TT spočíva v:","o":["odpojení chybnej časti EZ ochranným vodičom spojeným s uzlom zdroja","spojení vodivej neživej časti so zemou tak, aby sa zem využila na spätné vedenie poruchového prúdu k uzlu zdroja a uviedol sa do činnosti istiaci prvok","pri dvojpólovom zemnom spojení nastáva odpojenie od zdroja","nepoužíva sa ochranný vodič"],"c":1},{"set":"A","sec":"Samočinné odpojenie od napájania – TN, TT, IT","q":"Pospájanie (ekvipotenciálne pospájanie) sa vzťahuje na spojenie:","o":["živých častí zariadenia medzi sebou","vodivých neživých častí zariadenia a cudzích vodivých častí medzi sebou vodičom predpísaného prierezu","neutrálnych vodičov medzi rozvádzačmi","ochranných vodičov s fázovými vodičmi"],"c":1},{"set":"A","sec":"SELV, PELV, FELV – malé napätie","q":"Menovité napätie obvodov SELV a PELV nesmie prekročiť:","o":["230 V~","50 V~ a 120 V jednosmerné","400 V~","24 V~"],"c":1},{"set":"A","sec":"SELV, PELV, FELV – malé napätie","q":"Rozdiel medzi obvodom SELV a PELV spočíva v tom, že:","o":["SELV má vyššie napätie ako PELV","neživé časti obvodu PELV sa môžu spojiť so zemou alebo s ochranným vodičom, pri SELV sa nesmú","PELV sa nepoužíva v praxi","SELV funguje len jednosmerným prúdom"],"c":1},{"set":"A","sec":"SELV, PELV, FELV – malé napätie","q":"Vidlice a zásuvky pre obvody SELV a PELV:","o":["môžu byť zameniteľné s inými zásuvkami","nie je možné ich zasunúť do zásuviek s iným napätím","sú totožné s bežnými zásuvkami 230 V","musia mať vždy kontakt na ochranný vodič"],"c":1},{"set":"A","sec":"SELV, PELV, FELV – malé napätie","q":"Zdrojom pre obvody SELV a PELV môže byť:","o":["bežný sieťový transformátor","bezpečnostný oddeľovací transformátor, batéria alebo ekvivalentný zdroj","len autotransformátor","motor-generátor bez ochranného oddelenia"],"c":1},{"set":"A","sec":"Ochranné vodiče – dimenzovanie a pravidlá","q":"Ak je krajný (fázový) vodič menší ako 16 mm², prierez ochranného vodiča PE musí byť:","o":["minimálne 16 mm²","rovnaký ako krajný vodič","polovičný oproti krajnému vodiču","minimálne 6 mm²"],"c":1},{"set":"A","sec":"Ochranné vodiče – dimenzovanie a pravidlá","q":"Ak je krajný vodič v rozsahu 16 až 35 mm², ochranný vodič PE musí mať prierez:","o":["rovnaký ako krajný vodič","minimálne 16 mm²","polovicu prierezu krajného vodiča","minimálne 6 mm²"],"c":1},{"set":"A","sec":"Ochranné vodiče – dimenzovanie a pravidlá","q":"Vodiče PEN a PE sa:","o":["môžu istiť poistkami","nesmú istiť","musia istiť ističmi s menovitým prúdom max. 16 A","istia spolu s fázovými vodičmi"],"c":1},{"set":"A","sec":"Ochranné vodiče – dimenzovanie a pravidlá","q":"Vodič PEN smie byť použitý ako cudzie vodivé časti:","o":["áno, vždy","nie, nesmie","áno, ak to schváli prevádzkovateľ","len v sieťach IT"],"c":1},{"set":"A","sec":"Ochranné vodiče – dimenzovanie a pravidlá","q":"Zábradlia, rebríky, koľajnice a iné odnímateľné zariadenia sa ako náhodné ochranné vodiče:","o":["môžu používať vždy","nesmú používať","môžu používať v špeciálnych prevádzkach","môžu používať po schválení revíznym technikom"],"c":1},{"set":"A","sec":"Prúdové a napäťové chrániče","q":"Maximálny dovolený čas vypnutia prúdového chrániča je:","o":["0,2 s","0,1 s","1 s","0,4 s"],"c":1},{"set":"A","sec":"Prúdové a napäťové chrániče","q":"Prúdový chránič chráni iba zariadenia a predmety, ktoré sú inštalované:","o":["pred ním (na strane napájania)","za ním (na strane záťaže)","pred ním aj za ním","kdekoľvek v sieti"],"c":1},{"set":"A","sec":"Prúdové a napäťové chrániče","q":"Maximálny zemný odpor zemniča napäťového chrániča je:","o":["100 Ω","50 Ω","200 Ω","15 Ω"],"c":1},{"set":"A","sec":"Prúdové a napäťové chrániče","q":"V drevených domoch je na vstupe povinný prúdový chránič s citlivosťou:","o":["30 mA","300 mA","500 mA","100 mA"],"c":2},{"set":"A","sec":"Prúdové a napäťové chrániče","q":"Pre svetelné a zásuvkové obvody v drevených domoch musí byť inštalovaný prúdový chránič s citlivosťou:","o":["500 mA","100 mA","30 mA","10 mA"],"c":2},{"set":"A","sec":"Istenie – selektivita, dimenzovanie","q":"Selektivita istenia znamená, že:","o":["všetky istiace prvky vypínajú súčasne","istiaci prvok bližšie k miestu poruchy vypína skôr ako vzdialenejší","sa používajú len poistky","pomalá poistka vypína skôr ako rýchla"],"c":1},{"set":"A","sec":"Istenie – selektivita, dimenzovanie","q":"Pre svetelný obvod s medeným vodičom 1,5 mm² sa používa istič s menovitým prúdom:","o":["16 A","10 A","25 A","6 A"],"c":1},{"set":"A","sec":"Istenie – selektivita, dimenzovanie","q":"Pre zásuvkový obvod s medeným vodičom 2,5 mm² sa používa istič s menovitým prúdom:","o":["10 A","25 A","16 A","32 A"],"c":2},{"set":"A","sec":"Istenie – selektivita, dimenzovanie","q":"Istiace prvky musia byť umiestnené:","o":["vo všetkých krajných vodičoch aj v ochrannom vodiči","vo všetkých krajných (fázových) vodičoch","len v neutrálnom vodiči","len v jednom fázovom vodiči"],"c":1},{"set":"A","sec":"Istenie – selektivita, dimenzovanie","q":"Na jeden zásuvkový obvod (jednofázový) je možné pripojiť maximálne:","o":["20 zásuviek","10 zásuviek","nie je obmedzené","5 zásuviek"],"c":1},{"set":"A","sec":"Vnútorné elektrické rozvody – STN 33 2130","q":"Svetelný obvod sa istí prvkom s menovitým prúdom najviac:","o":["16 A","25 A","32 A","10 A"],"c":1},{"set":"A","sec":"Vnútorné elektrické rozvody – STN 33 2130","q":"Jednofázové zásuvky na jednom zásuvkovom obvode – celkový inštalovaný príkon nesmie byť vyšší ako:","o":["2 300 VA","3 680 VA","5 000 VA","1 000 VA"],"c":1},{"set":"A","sec":"Vnútorné elektrické rozvody – STN 33 2130","q":"Zásuvky sa montujú tak, aby ochranný kolík bol hore a neutrálny vodič bol pri pohľade z prednej strany na:","o":["ľavej dutinke","pravej dutinke","kolíku uprostred","poloha nezáleží"],"c":0},{"set":"A","sec":"Vnútorné elektrické rozvody – STN 33 2130","q":"Elektromerový rozvádzač – stred číselníka sa umiestňuje vo výške:","o":["500 – 800 mm","1 000 – 1 700 mm","1 800 – 2 200 mm","2 000 – 2 500 mm"],"c":1},{"set":"A","sec":"Vnútorné elektrické rozvody – STN 33 2130","q":"Spínače svetelných obvodov sa umiestňujú na strane:","o":["závesov dverí","kľučky dverí","závisí od rozhodnutia projektanta","ľubovoľnej strane"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Vonkajší systém ochrany pred bleskom (LPS) pozostáva z:","o":["len zo zvodov a uzemňovačov","zachytávacej sústavy, zvodov, skúšobnej svorky a uzemňovacej sústavy","len z uzemňovačov a SPD","z ochranného uzemniča a pospájacej svorky"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Na návrh zachytávacej sústavy bleskozvodu možno použiť tri metódy:","o":["metódu valivej gule, mrežovú sústavu a metódu ochranného uhla","len metódu valivej gule","len metódu mrežovej sústavy","len metódu ochranného uhla"],"c":0},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Polomer valivej gule pre triedu LPS I je:","o":["60 m","45 m","30 m","20 m"],"c":3},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Veľkosť mrežovej sústavy pre triedu LPS II je:","o":["5 × 5 m","10 × 10 m","15 × 15 m","20 × 20 m"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Minimálny počet zvodov LPS je:","o":["jeden zvod","dva zvody","štyri zvody","závisí len od výšky objektu"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Skúšobná svorka na zvode bleskozvodu sa umiestňuje pre vonkajšie zvody vo výške:","o":["0,3 – 0,6 m","1,8 – 2 m","2,5 – 3 m","0,6 – 1,8 m"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Uzemňovač bleskozvodu nesmie mať odpor väčší ako:","o":["100 Ω","15 Ω","10 Ω","50 Ω"],"c":1},{"set":"A","sec":"Ochrana pred bleskom – LPS, bleskozvod","q":"Pre ochranu pred bleskom nie je potrebná, ak:","o":["objekt je nižší ako 10 m","R ≤ RT, kde RT je prípustné riziko a R je vyhodnotené riziko stavby","objekt má betónové základy","objekt je vzdialený od ostatných budov"],"c":1},{"set":"A","sec":"SPD – ochrana pred prepätím","q":"Prepätie triedy B (typ T1) obsahuje ochranný prvok:","o":["varistor","iskrište","transil","poistku"],"c":1},{"set":"A","sec":"SPD – ochrana pred prepätím","q":"SPD triedy C (typ T2) sa umiestňuje v:","o":["ochranných prvkoch v el. rozvodnej sieti","hlavnom rozvádzači","hlavnom alebo podružnom rozvádzači","podružnom rozvádzači"],"c":2},{"set":"A","sec":"SPD – ochrana pred prepätím","q":"Maximálna dĺžka vodičov (a + b) od SPD k uzemňovacej prípojnici nesmie presiahnuť:","o":["1 m","0,5 m","2 m","0,3 m"],"c":1},{"set":"A","sec":"SPD – ochrana pred prepätím","q":"Prvý krátky úder blesku má tvar prúdovej vlny (T₁/T₂):","o":["8/20 µs","10/350 µs","0,25/100 µs","1/10 µs"],"c":1},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"V zóne 0 a 1 pri plaveckých bazénoch musí byť použité napájanie:","o":["230 V striedavé","SELV 12 V AC alebo 30 V DC","50 V striedavé","PELV 24 V"],"c":1},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"Minimálne krytie elektrických zariadení v saune je:","o":["IP 44","IP 24","IP 33","IP 65"],"c":1},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"V saune v zóne 3 musia byť zariadenia s teplotnou odolnosťou minimálne:","o":["60 °C","85 °C","125 °C","170 °C"],"c":2},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"Na stavenisku sú pre obvody zásuviek do 32 A povolené ochranné opatrenia:","o":["ochrana zábranou a polohou","30 mA RCD, SELV alebo PELV, elektrické oddelenie","len samočinné odpojenie bez RCD","len nevodivé okolie"],"c":1},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"Obvody napájajúce zásuvky nad 32 A na stavenisku musia byť chránené prúdovým chráničom s citlivosťou:","o":["30 mA","100 mA","300 mA","500 mA"],"c":3},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"Minimálne krytie zariadení v poľnohospodárskych a záhradníckych prevádzkach je:","o":["IP 20","IP 44","IP 54","IP 33"],"c":1},{"set":"A","sec":"Elektrická inštalácia v zvláštnych priestoroch","q":"V priestoroch s obmedzeným vodivým prostredím (STN 33 2000-7-706) nie je dovolená ochrana:","o":["samočinným odpojením od napájania","zábranou a ochrana polohou","malým napätím SELV","elektrickým oddelením"],"c":1},{"set":"A","sec":"AFDD – oblúková ochrana","q":"AFDD istič (oblúková ochrana) je odporúčaný najmä v priestoroch:","o":["s kovovou konštrukciou","s rizikom požiaru z hľadiska horľavých materiálov, drevostavby, múzeá, hotely","len v priemyselných prevádzkach","len v objektoch s napätím nad 1 000 V"],"c":1},{"set":"A","sec":"AFDD – oblúková ochrana","q":"Sériové poruchové oblúky (typ L) v inštalácii vznikajú napríklad:","o":["preťažením kábla","prerušením, poškodením alebo zlým kontaktom v jednom vodiči","skratom medzi L a N","zemným spojením L-PE"],"c":1},{"set":"A","sec":"Pohyblivé prívody a zásuvky","q":"Celková dĺžka pohyblivého prívodu aj s predlžovacími prívodmi nemá prekročiť:","o":["500 m","50 m","250 m","100 m"],"c":1},{"set":"A","sec":"Pohyblivé prívody a zásuvky","q":"Do pohyblivého prívodu môže byť namontovaný šnúrový vypínač, ale môže spínať iba:","o":["ochranný vodič","neutrálny vodič","pracovné (fázové a neutrálne) vodiče","všetky vodiče vrátane PE"],"c":2},{"set":"A","sec":"Pohyblivé prívody a zásuvky","q":"Zástrčky musia byť namontované tak, aby pri rozpojenom stave na kontaktoch zástrčky:","o":["bolo napätie dostupné","nebolo napätie","bolo len napätie na ochrannom kontakte","bola len fázová svorka pod napätím"],"c":1},{"set":"A","sec":"Meranie impedancie slučky a uzemňovačov","q":"Vzorec pre výpočet maximálneho odporu poruchovej impedančnej slučky je:","o":["Zs = Ia / Uf","Zs ≤ Uf / Ia (resp. Zs = c · Uf / Ia)","Zs = Uf · Ia","Zs = R · I²"],"c":1},{"set":"A","sec":"Meranie impedancie slučky a uzemňovačov","q":"Pre distribučné siete platí pri výpočte impedancie slučky koeficient napätia c =","o":["1,0","0,95","2/3","1,1"],"c":1},{"set":"A","sec":"Meranie impedancie slučky a uzemňovačov","q":"Pre elektrickú inštaláciu (do 32 A) platí čas odpojenia 0,4 s a koeficient c =","o":["0,95","1,0","2/3","1,1"],"c":2},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"IP X7 znamená, že zariadenie je chránené pred:","o":["tryskajúcou vodou","dočasným ponorením do vody","trvalo ponorené vo vode","zvisle padajúcimi kvapkami"],"c":1},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"IP 5X znamená, že zariadenie je chránené pred:","o":["úplne prachotesné","čiastočne prachotesné (vniknutie prachu nespôsobuje poruchu)","bez ochrany pred prachom","chránené pred veľkými pevnými telesami ≥ 50 mm"],"c":1},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"Ochranný vodič PE sa označuje farbou:","o":["svetlomodrou","zelenožltou","čiernou","hnedou"],"c":1},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"Neutrálny vodič N sa označuje farbou:","o":["zelenožltou","čiernou","svetlomodrou","hnedou"],"c":2},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"Kladný pól holého vodiča jednosmernej sústavy je označený farbou:","o":["tmavomodrou","tmavočervenou","svetlomodrou","zelenožltou"],"c":1},{"set":"A","sec":"IP krytie, vodiče, označovanie","q":"Kombinácia zelenožltej farby sa smie použiť iba na označenie:","o":["stredného vodiča jednosmernej sústavy","ochranného vodiča PE – na iný účel sa nesmie použiť","fázového vodiča L3","vodiča PEN"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Doplnkové ochranné pospájanie v každej budove zahŕňa:","o":["len elektrické zariadenia","uzemňovací vodič, hlavnú uzemňovaciu svorku, vodivé časti prichádzajúce zvonku (potrubia), rozvody potrubia v budove a kovové konštrukčné časti","len kovové potrubia vody","len elektrické zariadenia a zvody bleskozvodu"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Neutrálny vodič sa vypína:","o":["nikdy","spolu s fázovými vodičmi","pred fázovými vodičmi","len v sieti TN-C"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Ochranný vodič sa nesmie vypínať. Výnimkou je:","o":["nie je žiadna výnimka – nesmie sa nikdy vypínať","možno ho vypínať, ak sú splnené podmienky elektrickej izolácie zariadenia","vypína sa v núdzových situáciách","vypína sa spolu s neutrálnym vodičom"],"c":0},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Rozoberateľný spoj ochranného vodiča pre menovité prúdy nad 25 A musí mať:","o":["len skrutku","podložku a pružnú podložku","spájkovanie","lisovanie"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Nerozoberateľný spoj ochranného vodiča môže byť zhotovený:","o":["len skrutkovaním","spájkovaním, lisovaním alebo zváraním","len zváraním","len lisovaním"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Dovolená medza trvalého dotykového napätia pri zariadeniach do 1 000 V vo zvlášť nepriaznivých podmienkach je:","o":["25 V~ a 60 V jednosmerné","12 V~ a 25 V jednosmerné","50 V~ a 120 V jednosmerné","6 V~ a 12 V jednosmerné"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Maximálne bezpečné hodnoty prúdu sú:","o":["15 mA striedavý, 15 mA jednosmerný","10 mA striedavý, 25 mA jednosmerný","25 mA striedavý, 10 mA jednosmerný","30 mA striedavý, 60 mA jednosmerný"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Zemný odpor zemniča jedného zvodu bleskozvodu nesmie byť väčší ako:","o":["100 Ω","15 Ω","10 Ω","50 Ω"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Hodnota celkového odporu uzemnenia vodičov PEN vychádzajúcich z transformovne v sieti 230 V nesmie byť väčšia ako:","o":["5 Ω","2 Ω","15 Ω","10 Ω"],"c":1},{"set":"A","sec":"Pohyblivé prívody, ochranné pospájanie, ostatné","q":"Prípojková skriňa vzdušnej prípojky sa umiestňuje na verejne prístupnom mieste vo výške minimálne:","o":["1 m","2,5 m","0,6 m","3 m"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Podľa vyhlášky 508/2009 Z.z. – ktorý paragraf sa týka POUČENEJ OSOBY?","o":["§ 19","§ 20","§ 21","§ 22"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Podľa vyhlášky 508/2009 Z.z. – ktorý paragraf sa týka ELEKTROTECHNIKA?","o":["§ 20","§ 21","§ 22","§ 23"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Podľa vyhlášky 508/2009 Z.z. – ktorý paragraf sa týka SAMOSTATNÉHO ELEKTROTECHNIKA?","o":["§ 21","§ 22","§ 23","§ 24"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Podľa vyhlášky 508/2009 Z.z. – ktorý paragraf sa týka ELEKTROTECHNIKA NA RIADENIE PREVÁDZKY alebo ČINNOSTI?","o":["§ 21","§ 22","§ 23","§ 24"],"c":2},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Podľa vyhlášky 508/2009 Z.z. – ktorý paragraf sa týka REVÍZNEHO TECHNIKA vyhradeného technického zariadenia elektrického?","o":["§ 22","§ 23","§ 24","§ 25"],"c":2},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Elektrotechnik (§ 21) môže získať kvalifikáciu aj absolvovaním akreditovaného vzdelávacieho programu zameraného na technické zariadenie elektrické v minimálnom rozsahu:","o":["100 hodín","200 hodín","400 hodín","800 hodín"],"c":2},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Samostatný elektrotechnik (§ 22) môže riadiť činnosť elektrotechnikov najviac:","o":["jedného elektrotechnika","dvoch elektrotechnikov","piatich elektrotechnikov","bez obmedzenia"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Samostatný elektrotechnik (§ 22) s výučným listom – požadovaná odborná prax na zariadeniach do 1 000 V je:","o":["1 rok","2 roky","3 roky","6 mesiacov"],"c":0},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Samostatný elektrotechnik (§ 22) s výučným listom – požadovaná odborná prax na zariadeniach nad 1 000 V je:","o":["1 rok","2 roky","3 roky","4 roky"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Elektrotechnik na riadenie (§ 23) s výučným listom – požadovaná odborná prax na zariadeniach do 1 000 V je:","o":["2 roky","3 roky","4 roky","5 rokov"],"c":2},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Elektrotechnik na riadenie (§ 23) s VŠ vzdelaním – požadovaná odborná prax na zariadeniach do 1 000 V je:","o":["2 roky","3 roky","4 roky","1 rok"],"c":0},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Revízny technik (§ 24) pre skupinu E1 (zariadenia bez obmedzenia napätia vrátane bleskozvodu) v objekte triedy A s ÚSO vzdelaním musí mať prax:","o":["3 roky","4 roky","6 rokov","7 rokov"],"c":2},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Do dĺžky odbornej praxe sa pri prerušení dlhšom ako 3 roky započíta z predchádzajúcej praxe:","o":["celá prax","iba polovica","štvrtina","nič – prax sa nezapočíta"],"c":1},{"set":"B","sec":"§ Paragrafy – Vyhláška 508/2009 Z.z. Kto je kto a čo smie robiť","q":"Z praxe na inom technickom zariadení elektrickom (nie príslušnom) sa do dĺžky odbornej praxe započítava:","o":["celý čas","polovica času","štvrtina","nič"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité malé napätie (mn) v uzemnenej sústave – medzi VODIČMI je maximálne:","o":["50 V vrátane","60 V vrátane","120 V vrátane","25 V vrátane"],"c":0},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité malé napätie (mn) v uzemnenej sústave – medzi VODIČOM A ZEMOU je maximálne:","o":["50 V vrátane","60 V vrátane","120 V vrátane","30 V vrátane"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité nízke napätie (nn) v uzemnenej sústave – medzi VODIČMI je:","o":["nad 60 V do 600 V vrátane","nad 50 V do 1 kV vrátane","nad 120 V do 1 kV vrátane","nad 50 V do 600 V vrátane"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité nízke napätie (nn) v uzemnenej sústave – medzi VODIČOM A ZEMOU je:","o":["nad 50 V do 1 kV vrátane","nad 50 V do 600 V vrátane","nad 60 V do 600 V vrátane","nad 60 V do 1 kV vrátane"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Striedavé napätia napäťového pásma I sú:","o":["U ≤ 120 V","U ≤ 50 V","U ≤ 60 V","50 V < U ≤ 1 000 V"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Jednosmerné napätia napäťového pásma I sú:","o":["U ≤ 50 V","U ≤ 120 V","U ≤ 60 V","U ≤ 900 V"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité napätie obvodov SELV a PELV nesmie prekročiť:","o":["25 V~ a 60 V jednosmerné","50 V~ a 120 V jednosmerné","12 V~ a 30 V jednosmerné","230 V~"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"V zóne 0 a 1 pri PLAVECKÝCH BAZÉNOCH smie byť použité napájanie SELV s napätím max.:","o":["50 V~ / 120 V DC","12 V~ / 30 V DC","24 V~ / 60 V DC","6 V~ / 12 V DC"],"c":1},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Menovité napätie trojfázovej siete nn je:","o":["220/127 V","360/200 V","400/230 V","500/290 V"],"c":2},{"set":"B","sec":"Napäťové pásma a hodnoty napätí Konkrétne hodnoty v U","q":"Elektrické oddelenie – sekundárny obvod transformátora nesmie mať napätie vyššie ako:","o":["400 V","500 V","1 000 V","230 V"],"c":2},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Maximálny čas samočinného odpojenia v sieti TN pri napätí 230 V je:","o":["1 s","0,4 s","0,1 s","5 s"],"c":1},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Maximálny čas vypnutia PRÚDOVÉHO CHRÁNIČA je:","o":["0,1 s","0,2 s","0,4 s","1 s"],"c":0},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Maximálny čas vypnutia NAPÄŤOVÉHO CHRÁNIČA je:","o":["0,1 s","0,4 s","1 s","5 s"],"c":2},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Maximálne bezpečné hodnoty prúdu sú:","o":["15 mA striedavý / 15 mA jednosmerný","10 mA striedavý / 25 mA jednosmerný","25 mA striedavý / 10 mA jednosmerný","30 mA striedavý / 60 mA jednosmerný"],"c":1},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Dovolená medza TRVALÉHO DOTYKOVÉHO NAPÄTIA vo zvlášť nepriaznivých podmienkach (do 1 000 V) je:","o":["25 V~ / 60 V jednosmerné","12 V~ / 25 V jednosmerné","50 V~ / 120 V jednosmerné","6 V~ / 12 V jednosmerné"],"c":1},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Prúdový chránič v drevenom dome – na VSTUPE (hlavný) musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":3},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Prúdový chránič pre SVETELNÉ a ZÁSUVKOVÉ obvody v drevenom dome musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":0},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Na stavenisku – obvody zásuviek NAD 32 A musia mať prúdový chránič s citlivosťou:","o":["30 mA","100 mA","300 mA","500 mA"],"c":3},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Prúdový chránič pre ZÁSUVKOVÉ OBVODY DO 20 A v rodinnom dome (STN 33 2130) musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":0},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"V poľnohospodárskych prevádzkach – prúdový chránič pre VŠETKY OSTATNÉ OBVODY (nie zásuvky) musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":2},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Na výstavách a veľtrhoch (STN 33 2000-7-711) – prúdový chránič na ZAČIATKU inštalácie musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":2},{"set":"B","sec":"Časy odpojenia a prúdy ms, s, mA – kritické hodnoty","q":"Na výstavách a veľtrhoch – prúdový chránič pre ZÁSUVKOVÉ OBVODY DO 32 A musí mať citlivosť:","o":["30 mA","100 mA","300 mA","500 mA"],"c":0},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Celkový odpor uzemnenia vodičov PEN z transformovne v sieti 230 V nesmie byť väčší ako:","o":["2 Ω","5 Ω","10 Ω","15 Ω"],"c":0},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Maximálny zemný odpor zemniča NAPÄŤOVÉHO CHRÁNIČA je:","o":["50 Ω","100 Ω","200 Ω","15 Ω"],"c":0},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Zemný odpor zemniča jedného ZVODU BLESKOZVODU nesmie byť väčší ako:","o":["100 Ω","15 Ω","10 Ω","50 Ω"],"c":1},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Uzemňovač bleskozvodu (celková sústava) – odpor nesmie byť väčší ako:","o":["10 Ω","15 Ω","50 Ω","2 Ω"],"c":0},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Nevodivé okolie – izolácia steny musí vydržať skúšobné napätie aspoň:","o":["500 V","1 kV","2 kV","5 kV"],"c":2},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Meranie izolácie dvojitej izolácie – celkový odpor (základná + prídavná) musí byť minimálne:","o":["1 MΩ","3 MΩ","7 MΩ","10 MΩ"],"c":2},{"set":"B","sec":"Odpory uzemnení a impedancie Hodnoty v Ω","q":"Unikajúci (zvodový) prúd v podmienkach normálnej prevádzky v priestoroch s nevodivým okolím nesmie prekročiť:","o":["1 mA","5 mA","10 mA","30 mA"],"c":0},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Minimálna výška ŽIVÝCH ČASTÍ nad stanoviskom v budovách (do 1 000 V) pri ochrane polohou je:","o":["2 m","2,5 m","3 m","3,5 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Minimálna vzdialenosť medzi neživými vodivými časťami v priestoroch s nevodivým okolím (mimo zóny dosahu ruky) je:","o":["0,75 m","1,25 m","2 m","2,5 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Výška PREKÁŽKY v priestoroch neprístupných laikom (pre ochrane zábranou) musí byť aspoň:","o":["500 mm","1 000 mm","1 500 mm","2 000 mm"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"ELEKTROMEROVÝ ROZVÁDZAČ – stred číselníka sa umiestňuje vo výške:","o":["500 – 800 mm","1 000 – 1 700 mm","1 800 – 2 200 mm","2 000 – 2 500 mm"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"PRÍPOJKOVÁ SKRIŇA vzdušnej prípojky sa umiestňuje na verejne prístupnom mieste vo výške minimálne:","o":["1 m","0,6 m","2,5 m","3 m"],"c":2},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Celková dĺžka POHYBLIVÉHO PRÍVODU aj s predlžovacími prívodmi nesmie prekročiť:","o":["500 m","50 m","100 m","250 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Skúšobná svorka bleskozvodu pre VONKAJŠIE ZVODY sa umiestňuje vo výške:","o":["0,3 – 0,6 m","0,6 – 1,8 m","1,8 – 2 m","2,5 – 3 m"],"c":2},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Skúšobná svorka bleskozvodu pre SKRYTÉ ZVODY sa umiestňuje vo výške:","o":["0,3 – 0,5 m","0,6 – 1,8 m","1,8 – 2,5 m","2 – 3 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Maximálna dĺžka vodičov SPD (a + b od ochranného prvku k uzemneniu) nesmie presiahnuť:","o":["1 m","0,5 m","2 m","0,3 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Vodič PEN KÁBLOVÉHO vedenia v sieti TN-C sa musí uzemniť každých:","o":["500 m","200 m","100 m","1 000 m"],"c":0},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Vodič PEN NADZEMNÉHO vedenia v sieti TN-C sa musí uzemniť každých:","o":["500 m","200 m a pri odbočkách dlhších ako 200 m","100 m","1 000 m"],"c":1},{"set":"B","sec":"Rozmery, vzdialenosti a výšky Hodnoty v m, mm","q":"Svietidlá na výstavách umiestnené nižšie ako 2,5 m musia byť:","o":["odpojené od siete","zaistené proti nechcenému pohybu alebo dotyku","napájané len z SELV","chránené krytím min. IP 65"],"c":1},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Ak je krajný (fázový) vodič MENŠÍ AKO 16 mm², prierez ochranného vodiča PE musí byť:","o":["rovnaký ako krajný vodič","minimálne 16 mm²","polovica prierezu krajného vodiča","minimálne 6 mm²"],"c":0},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Ak je krajný vodič v rozsahu 16 – 35 mm², prierez ochranného vodiča PE musí byť:","o":["rovnaký ako krajný vodič","minimálne 16 mm²","polovica prierezu krajného vodiča","minimálne 10 mm²"],"c":1},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Ak je krajný vodič VÄČŠÍ AKO 35 mm², prierez ochranného vodiča PE musí byť:","o":["rovnaký ako krajný vodič","minimálne 16 mm²","polovica prierezu krajného vodiča","minimálne 35 mm²"],"c":2},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Svetelný obvod – medený vodič 1,5 mm² – istič s menovitým prúdom:","o":["10 A","16 A","25 A","6 A"],"c":0},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Zásuvkový obvod – medený vodič 2,5 mm² – istič s menovitým prúdom:","o":["10 A","16 A","25 A","32 A"],"c":1},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Svetelný obvod sa istí prvkom s menovitým prúdom NAJVIAC:","o":["10 A","16 A","25 A","32 A"],"c":2},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Vonkajšie vodivé časti vagónu/karavánu na výstavách musia byť minimálne CU:","o":["1,5 mm²","2,5 mm²","4 mm²","6 mm²"],"c":2},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Na jeden zásuvkový obvod (jednofázový) je možné pripojiť MAXIMÁLNE zásuviek:","o":["10","15","20","nie je obmedzené"],"c":0},{"set":"B","sec":"Prierezy vodičov a istiace prvky mm² a A","q":"Celkový inštalovaný príkon na jednom zásuvkovom obvode (10 zásuviek) nesmie byť vyšší ako:","o":["2 300 VA","3 680 VA","5 000 VA","1 000 VA"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Polomer valivej gule pre triedu LPS I je:","o":["20 m","30 m","45 m","60 m"],"c":0},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Polomer valivej gule pre triedu LPS II je:","o":["20 m","30 m","45 m","60 m"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Polomer valivej gule pre triedu LPS III je:","o":["20 m","30 m","45 m","60 m"],"c":2},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Polomer valivej gule pre triedu LPS IV je:","o":["20 m","30 m","45 m","60 m"],"c":3},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Veľkosť mrežovej sústavy pre triedu LPS I je:","o":["5 × 5 m","10 × 10 m","15 × 15 m","20 × 20 m"],"c":0},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Veľkosť mrežovej sústavy pre triedu LPS II je:","o":["5 × 5 m","10 × 10 m","15 × 15 m","20 × 20 m"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Veľkosť mrežovej sústavy pre triedu LPS III je:","o":["5 × 5 m","10 × 10 m","15 × 15 m","20 × 20 m"],"c":2},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Veľkosť mrežovej sústavy pre triedu LPS IV je:","o":["5 × 5 m","10 × 10 m","15 × 15 m","20 × 20 m"],"c":3},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Minimálny počet zvodov LPS je:","o":["1 zvod","2 zvody","4 zvody","závislé len od výšky objektu"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Vzdialenosť medzi zvodmi pre triedu LPS I a II je:","o":["10 m","15 m","20 m","5 m"],"c":0},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Vzdialenosť medzi zvodmi pre triedu LPS III je:","o":["10 m","15 m","20 m","25 m"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Vzdialenosť medzi zvodmi pre triedu LPS IV je:","o":["10 m","15 m","20 m","25 m"],"c":2},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Maximálny vrcholový prúd blesku pre triedu LPS I je:","o":["200 kA","150 kA","100 kA","50 kA"],"c":0},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Tvar vlny prvého krátkeho úderu blesku je:","o":["8/20 µs","10/350 µs","0,25/100 µs","1/10 µs"],"c":1},{"set":"B","sec":"Bleskozvod – LPS triedy a rozmery Čísla pre LPS I–IV","q":"Impulzný prúd Iimp pre LPS I (SPD typ T1) je:","o":["100 kA","75 kA","50 kA","200 kA"],"c":0},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP X1 – ochrana pred zvisle padajúcimi kvapkami vody:","o":["IP x1","IP x2","IP x3","IP x4"],"c":0},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP x3 – ochrana pred:","o":["šikmo padajúcimi kvapkami","kropením vodou (dážď)","tryskajúcou vodou","proti striekajúcej vode"],"c":1},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP x5 – ochrana pred:","o":["intenzívne tryskajúcou vodou","tryskajúcou vodou","dočasným ponorením","striekajúcou vodou"],"c":1},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP x7 – ochrana pred:","o":["tryskajúcou vodou","trvalým ponorením","dočasným ponorením do vody","intenzívne tryskajúcou vodou"],"c":2},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP x8 – ochrana pred:","o":["dočasným ponorením","trvalým ponorením do vody","silne trieskajúcou vodou pod tlakom","tryskajúcou vodou"],"c":1},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP 2x – ochrana pred vniknutím pevných cudzích telies:","o":["≥ 50 mm","≥ 12,5 mm","≥ 2,5 mm","≥ 1 mm"],"c":1},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"IP 5x – ochrana pred prachom (čiastočne prachotesné) – od akej veľkosti telies?","o":["od 12,5 mm","od 2,5 mm","od 1 mm","prachom – nemusí byť úplne prachotesné, ale nesmie vniknutie prachu spôsobiť poruchu"],"c":3},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"Minimálne krytie zariadení v SAUNE je:","o":["IP 24","IP 33","IP 44","IP 65"],"c":0},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"Minimálne krytie zariadení vo vonkajšej SVETELNEJ INŠTALÁCII (STN 33 2000-7-714) je:","o":["IP 20","IP 24","IP 33","IP 44"],"c":2},{"set":"B","sec":"IP krytie – konkrétne hodnoty Čísla X1 a X2","q":"Minimálne krytie zariadení v POĽNOHOSPODÁRSKYCH A ZÁHRADNÍCKYCH prevádzkach je:","o":["IP 20","IP 33","IP 44","IP 65"],"c":2},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2130 sa týka:","o":["vonkajšej svetelnej inštalácie","vnútorných elektrických rozvodov","elektrických zariadení v mokrých priestoroch","ochrany pred bleskom"],"c":1},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-702 sa týka:","o":["plaveckých bazénov a fontán","sáun","staveniskových inštalácií","vonkajšej svetelnej inštalácie"],"c":0},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-703 sa týka:","o":["plaveckých bazénov","miestností a kabínok – sáun","poľnohospodárskych prevádzok","staveniskových inštalácií"],"c":1},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-704 sa týka:","o":["plaveckých bazénov","sáun","inštalácií na staveniskách a búraniskách","vonkajšej svetelnej inštalácie"],"c":2},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-705 sa týka:","o":["plaveckých bazénov","sáun","staveniskových inštalácií","poľnohospodárskych a záhradníckych prevádzok"],"c":3},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-706 sa týka:","o":["obmedzených vodivých priestorov","vonkajšej svetelnej inštalácie","výstav a veľtrhov","plaveckých bazénov"],"c":0},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-711 sa týka:","o":["plaveckých bazénov","poľnohospodárskych prevádzok","výstav, prehliadok a stánkov","sáun"],"c":2},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN 33 2000-7-714 sa týka:","o":["vonkajšej svetelnej inštalácie","výstav a veľtrhov","staveniskových inštalácií","obmedzených vodivých priestorov"],"c":0},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Normy STN EN 62305-1 až 62305-4 sa týkajú:","o":["ochrany pred prepätím SPD","ochrany pred bleskom (LPS)","elektrických inštalácií v mokrých priestoroch","kódy ovládačov a indikátorov"],"c":1},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Norma STN EN 60073 sa týka:","o":["označovania a kódovania indikátorov a ovládačov","krytia IP","ochrany pred bleskom","vnútorných elektrických rozvodov"],"c":0},{"set":"B","sec":"STN normy – čísla a predpisy Ktorá norma pokrýva čo","q":"Nariadenie vlády č. 308/2004 sa týka skupiny určených výrobkov – elektrické zariadenia v rozsahu:","o":["od 12 V do 1 000 V AC","od 50 V do 1 000 V AC a od 75 V do 1 500 V DC","od 230 V do 400 V AC","od 0 V do 230 V AC"],"c":1},{"set":"B","sec":"Teplotné odolnosti v zvláštnych priestoroch °C v saunách a vonkajšej inštalácii","q":"V saune v ZÓNE 3 musia mať zariadenia teplotnú odolnosť minimálne:","o":["60 °C","85 °C","125 °C","200 °C"],"c":2},{"set":"B","sec":"Teplotné odolnosti v zvláštnych priestoroch °C v saunách a vonkajšej inštalácii","q":"V saune – izolácia vodičov v zóne 3 musí odolávať teplote minimálne:","o":["105 °C","125 °C","170 °C","200 °C"],"c":2},{"set":"B","sec":"Teplotné odolnosti v zvláštnych priestoroch °C v saunách a vonkajšej inštalácii","q":"Vonkajšia svetelná inštalácia (STN 33 2000-7-714) – doporučená okolitá teplota je:","o":["-40 °C do + (horná teplota daná typom zariadenia)","-10 °C do +40 °C","0 °C do +60 °C","-20 °C do +50 °C"],"c":0},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Zákon č. 264/1999 Z.z. sa týka:","o":["technických požiadaviek na výrobky a posudzovanie zhody – určené výrobky sa nesmú uviesť na trh bez preukázanej zhody","odbornej spôsobilosti pracovníkov na elektrických zariadeniach","bezpečnosti a ochrany zdravia pri práci","požiarnej ochrany"],"c":0},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Vyhláška č. 508/2009 Z.z. sa týka:","o":["odbornej spôsobilosti pracovníkov na činnosť na elektrických zariadeniach","technických požiadaviek na výrobky","vnútorných elektrických rozvodov","ochrany pred bleskom"],"c":0},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Revízna skupina zariadení E1 zahŕňa:","o":["technické zariadenia bez obmedzenia napätia vrátane bleskozvodu","zariadenia s napätím do 1 000 V vrátane bleskozvodu","elektrický stroj, prístroj, rozvádzač","elektrickú prípojku nn"],"c":0},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Revízna skupina E4 zahŕňa:","o":["zariadenia bez obmedzenia napätia","zariadenia s napätím do 1 000 V","elektrický stroj, prístroj, rozvádzač","elektrickú prípojku nn"],"c":2},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Revízna skupina E5 zahŕňa:","o":["zariadenia bez obmedzenia napätia","zariadenia s napätím do 1 000 V","elektrický stroj, prístroj, rozvádzač","elektrickú prípojku nn"],"c":3},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Objekt triedy A (z hľadiska revízií) je:","o":["objekt bez nebezpečenstva výbuchu","objekt s nebezpečenstvom výbuchu","objekt s nebezpečenstvom výbuchu len v rozsahu regulačnej stanice plynu","nemocnice a zdravotnícke zariadenia"],"c":0},{"set":"B","sec":"Zákon 264/1999 a ďalšie predpisy Zákony a nariadenia","q":"Objekt triedy B (z hľadiska revízií) je:","o":["objekt bez nebezpečenstva výbuchu","objekt s nebezpečenstvom výbuchu","objekt s nebezpečenstvom výbuchu len v regulačnej stanici plynu","školy a kancelárske budovy"],"c":1},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Koeficient napätia c pre DISTRIBUČNÉ SIETE pri výpočte impedancie slučky je:","o":["0,95","2/3","1,0","1,1"],"c":0},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Koeficient napätia c pre ELEKTRICKÚ INŠTALÁCIU (do 32 A, čas 0,4 s) je:","o":["0,95","2/3","1,0","0,5"],"c":1},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Hranica vnímania elektrického prúdu ľudským telom je:","o":["0,5 mA až 2 mA","10 mA až 20 mA","50 mA až 100 mA","5 mA až 10 mA"],"c":0},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Umelé dýchanie pre dospelého sa vykonáva s frekvenciou:","o":["5× za minútu","10 – 12× za minútu","20 – 30× za minútu","60× za minútu"],"c":1},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Vydané originály príkazov „B\" a „B-PPN\" sa musia uchovávať:","o":["6 mesiacov","1 rok","2 roky","5 rokov"],"c":1},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Príkaz „B\" sa vystavuje na dobu:","o":["24 hodín","12 hodín","48 hodín","8 hodín"],"c":0},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Maximálny zemný odpor zemniča napäťového chrániča je:","o":["50 Ω","100 Ω","200 Ω","15 Ω"],"c":0},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Odbočky k elektromerom (jednofázové) sú len do súdobého výkonu:","o":["3,5 kW","5,5 kW","7,5 kW","10 kW"],"c":1},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Vonkajšia svetelná inštalácia – zariadenia so zabudovaným vonkajším osvetlením (tel. búdky, reklamné panely) musia byť chránené prúdovým chráničom s citlivosťou:","o":["30 mA","100 mA","300 mA","500 mA"],"c":0},{"set":"B","sec":"Zmiešané – dôležité čísla na skúšku Ďalšie kritické hodnoty","q":"Keď je na objekte použitý VYPÍNACÍ ovládač aj ako NÚDZOVÝ VYPÍNAČ (núdzový ovládač sa nenachádza), musí byť farby:","o":["červenej","čiernej","žltej","zelenej"],"c":0}]};
+const LETTERS = ["a","b","c","d","e","f"];
+
+/* ============ STATE ============ */
+let cfg = { set:"A", count:20, mode:"practice", shuffle:1 };
+let quiz = [];      // active question objects {ref, order:[idx...], correctPos, picked}
+let pos = 0;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ============ SETUP UI ============ */
+function segGroup(elId, key, cast){
+  $(elId).querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      $(elId).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      cfg[key] = cast(b.dataset[key]);
+      updatePool();
+    });
+  });
+}
+function poolFor(set){
+  if(set==="ALL") return DB.questions.length;
+  return DB.questions.filter(q=>q.set===set).length;
+}
+function updatePool(){
+  const n = poolFor(cfg.set);
+  $("poolCount").textContent = n;
+  // disable count buttons larger than pool
+  $("countSel").querySelectorAll("button").forEach(b=>{
+    const c = +b.dataset.count;
+    b.disabled = (c!==0 && c>n);
+    b.style.opacity = b.disabled ? .35 : 1;
+  });
+}
+segGroup("setSel","set",v=>v);
+segGroup("countSel","count",v=>+v);
+segGroup("modeSel","mode",v=>v);
+segGroup("shuffleSel","shuffle",v=>+v);
+$("poolCount").textContent = DB.questions.length;
+
+/* ============ BUILD QUIZ ============ */
+function buildQuiz(){
+  let pool = cfg.set==="ALL" ? DB.questions.slice() : DB.questions.filter(q=>q.set===cfg.set);
+  if(cfg.shuffle) pool = shuffle(pool.slice());
+  if(cfg.count>0) pool = pool.slice(0,cfg.count);
+
+  quiz = pool.map(q=>{
+    let order = q.o.map((_,i)=>i);
+    if(cfg.shuffle) order = shuffle(order);
+    return { ref:q, order, correctPos:order.indexOf(q.c), picked:null };
+  });
+  pos = 0;
+}
+
+/* ============ RENDER QUESTION ============ */
+function render(){
+  const item = quiz[pos];
+  const q = item.ref;
+  $("qSec").textContent = q.sec;
+  $("qTag").textContent = `Otázka ${pos+1} / ${quiz.length}`;
+  $("qText").textContent = q.q;
+
+  const fb = $("qFeedback"); fb.className="feedback";
+  const answered = item.picked!==null;
+  const reveal = answered && cfg.mode==="practice";
+
+  const opts = $("qOpts"); opts.innerHTML="";
+  item.order.forEach((origIdx,dispIdx)=>{
+    const btn = document.createElement("button");
+    btn.className="opt";
+    btn.innerHTML = `<span class="opt-key">${LETTERS[dispIdx]}</span>`+
+                    `<span class="opt-body"></span>`+
+                    `<span class="opt-mark"></span>`;
+    btn.querySelector(".opt-body").textContent = q.o[origIdx];
+
+    if(item.picked===dispIdx) btn.classList.add("selected");
+    if(reveal){
+      btn.disabled=true;
+      if(dispIdx===item.correctPos){ btn.classList.remove("selected"); btn.classList.add("correct"); btn.querySelector(".opt-mark").textContent="✓"; }
+      else if(dispIdx===item.picked){ btn.classList.add("wrong"); btn.querySelector(".opt-mark").textContent="✕"; }
+    }
+    btn.addEventListener("click",()=>pick(dispIdx));
+    opts.appendChild(btn);
+  });
+
+  if(reveal){
+    const right = item.picked===item.correctPos;
+    fb.classList.add("show", right?"ok":"bad");
+    fb.textContent = right ? "✓ Správne!" : `✕ Nesprávne. Správna odpoveď: ${LETTERS[item.correctPos]})`;
+  }
+
+  // nav
+  $("prevBtn").disabled = pos===0;
+  const last = pos===quiz.length-1;
+  $("nextBtn").textContent = last ? "Vyhodnotiť ✓" : "Ďalšia →";
+  $("nextBtn").disabled = (cfg.mode==="practice" && !answered);
+
+  updateTop();
+  buildJump();
+  $("progressFill").style.width = ((pos+1)/quiz.length*100)+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function pick(dispIdx){
+  const item = quiz[pos];
+  if(cfg.mode==="practice" && item.picked!==null) return; // locked
+  item.picked = dispIdx;
+  render();
+}
+
+function updateTop(){
+  const stats = $("topStats");
+  if(cfg.mode==="practice"){
+    let ok=0,bad=0;
+    quiz.forEach(it=>{ if(it.picked!==null){ it.picked===it.correctPos?ok++:bad++; }});
+    stats.innerHTML =
+      `<div class="stat ok"><b>${ok}</b><small>správne</small></div>`+
+      `<div class="stat bad"><b>${bad}</b><small>chyby</small></div>`;
+  } else {
+    const done = quiz.filter(it=>it.picked!==null).length;
+    stats.innerHTML = `<div class="stat"><b>${done}/${quiz.length}</b><small>vyplnené</small></div>`;
+  }
+}
+
+/* ============ JUMP GRID ============ */
+$("gridToggle").addEventListener("click",()=>{
+  const g=$("jumpGrid"); g.classList.toggle("show");
+  $("gridToggle").textContent = g.classList.contains("show") ? "prehľad otázok ▴" : "prehľad otázok ▾";
+});
+function buildJump(){
+  const g=$("jumpGrid"); g.innerHTML="";
+  quiz.forEach((it,i)=>{
+    const b=document.createElement("button");
+    b.textContent=i+1;
+    if(it.picked!==null) b.classList.add("answered");
+    if(i===pos) b.classList.add("current");
+    b.addEventListener("click",()=>{ pos=i; render(); });
+    g.appendChild(b);
+  });
+}
+
+/* ============ NAV ============ */
+$("nextBtn").addEventListener("click",()=>{
+  if(pos===quiz.length-1){ finish(); return; }
+  pos++; render();
+});
+$("prevBtn").addEventListener("click",()=>{ if(pos>0){pos--;render();} });
+
+document.addEventListener("keydown",e=>{
+  if($("quiz").classList.contains("hidden")) return;
+  const item=quiz[pos];
+  if(["1","2","3","4","5","6"].includes(e.key)){
+    const di=+e.key-1; if(di<item.order.length) pick(di);
+  } else if(e.key==="ArrowRight"){ if(!$("nextBtn").disabled) $("nextBtn").click(); }
+  else if(e.key==="ArrowLeft"){ if(!$("prevBtn").disabled) $("prevBtn").click(); }
+});
+
+/* ============ START ============ */
+$("startBtn").addEventListener("click",()=>{
+  buildQuiz();
+  $("brandTitle").textContent = cfg.mode==="practice" ? "Cvičný režim" : "Skúškový režim";
+  $("setup").classList.add("hidden");
+  $("results").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  render();
+});
+
+/* ============ FINISH / RESULTS ============ */
+function finish(){
+  let correct=0;
+  quiz.forEach(it=>{ if(it.picked===it.correctPos) correct++; });
+  const total=quiz.length;
+  const pct=Math.round(correct/total*100);
+
+  $("quiz").classList.add("hidden");
+  $("results").classList.remove("hidden");
+  $("brandTitle").textContent="Výsledok testu";
+  $("progressFill").style.width="100%";
+  $("topStats").innerHTML="";
+
+  // ring
+  const C=2*Math.PI*78;
+  const ring=$("ring");
+  ring.style.strokeDasharray=C;
+  ring.style.strokeDashoffset=C;
+  const col = pct>=90?"var(--ok)":pct>=60?"var(--amber)":"var(--bad)";
+  ring.style.stroke=col;
+  $("resPct").textContent=pct+"%";
+  $("resPct").style.color=col;
+  $("resFrac").textContent=`${correct} / ${total}`;
+  setTimeout(()=>{ ring.style.transition="stroke-dashoffset 1s ease"; ring.style.strokeDashoffset=C*(1-pct/100); },80);
+
+  let verdict,sub;
+  if(pct>=90){verdict="Výborne!";sub="Si pripravený na skúšku.";}
+  else if(pct>=75){verdict="Dobrý výsledok";sub="Pár tém ešte dolaď.";}
+  else if(pct>=60){verdict="Tesne prešlo";sub="Zopakuj si slabšie okruhy.";}
+  else {verdict="Treba zabrať";sub="Prejdi si sekcie nižšie a skús znova.";}
+  $("resVerdict").textContent=verdict;
+  $("resSub").textContent=sub;
+
+  buildSectionStats();
+  buildReview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function buildSectionStats(){
+  const map={};
+  quiz.forEach(it=>{
+    const s=it.ref.sec;
+    if(!map[s]) map[s]={ok:0,n:0};
+    map[s].n++;
+    if(it.picked===it.correctPos) map[s].ok++;
+  });
+  const rows=Object.entries(map).sort((a,b)=>(a[1].ok/a[1].n)-(b[1].ok/b[1].n));
+  let html=`<h3>Úspešnosť podľa okruhov</h3>`;
+  rows.forEach(([sec,d])=>{
+    const p=Math.round(d.ok/d.n*100);
+    const c=p>=80?"var(--ok)":p>=50?"var(--amber)":"var(--bad)";
+    html+=`<div class="sec-row">
+      <div class="sr-top"><span class="sr-name">${esc(sec)}</span><span class="sr-score" style="color:${c}">${d.ok}/${d.n}</span></div>
+      <div class="sr-bar"><i style="width:${p}%;background:${c}"></i></div></div>`;
+  });
+  $("resSections").innerHTML=html;
+}
+
+function buildReview(){
+  const only=$("onlyWrong").checked;
+  const list=$("reviewList"); list.innerHTML="";
+  let shown=0;
+  quiz.forEach((it,i)=>{
+    const right=it.picked===it.correctPos;
+    if(only && right) return;
+    shown++;
+    const q=it.ref;
+    const yourTxt = it.picked===null ? "— bez odpovede —" : `${LETTERS[it.picked]}) ${q.o[it.order[it.picked]]}`;
+    const corTxt = `${LETTERS[it.correctPos]}) ${q.o[q.c]}`;
+    const div=document.createElement("div");
+    div.className="rev "+(right?"is-ok":"is-bad");
+    div.innerHTML=`<div class="rev-q"><span class="rn">${i+1}.</span>${esc(q.q)}</div>
+      <div class="rev-line your ${right?'match':''}"><span class="lbl">${right?'✓ ty':'tvoja'}</span><span>${esc(yourTxt)}</span></div>
+      ${right?'':`<div class="rev-line cor"><span class="lbl">✓ správne</span><span>${esc(corTxt)}</span></div>`}`;
+    list.appendChild(div);
+  });
+  if(shown===0) list.innerHTML=`<div class="rev-empty">Žiadne chybné odpovede 🎉</div>`;
+}
+$("onlyWrong").addEventListener("change",buildReview);
+
+/* ============ RESULT ACTIONS ============ */
+$("retryBtn").addEventListener("click",()=>{
+  // same config, fresh build
+  buildQuiz();
+  $("results").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("brandTitle").textContent = cfg.mode==="practice" ? "Cvičný režim" : "Skúškový režim";
+  render();
+});
+$("newBtn").addEventListener("click",()=>{
+  $("results").classList.add("hidden");
+  $("quiz").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+  $("brandTitle").textContent="Príprava na skúšku";
+  $("topStats").innerHTML="";
+  $("progressFill").style.width="0";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+updatePool();
+</script>
+</body>
+</html>
